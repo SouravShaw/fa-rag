@@ -116,8 +116,8 @@ jobs:
                       as_of=date(2026, 11, 1),
                   )
                   assert len(op_k) == 1 and len(gd_l) == 1 and len(cs_e) == 1
-                  await repo.update_asm_gsm_stages([{'company_id': 'TCS', 'from_date': date(2026, 10, 1), 'asm_gsm_stage': 'ASM_STAGE_1'}])
-                  await repo.update_entity_holding_carrying_values([{'parent_company_id': 'HDFCBANK', 'subsidiary_name': 'HDB Financial Services Ltd', 'book_carrying_value_inr_crore': 9500.0}])
+                  await repo.update_asm_gsm_stages([{'company_id': 'TCS', 'trade_date': date(2026, 10, 1), 'asm_gsm_stage': 'ASM_STAGE_1'}])
+                  await repo.update_entity_holding_carrying_values([{'parent_company_id': 'HDFCBANK', 'subsidiary_company_id': 'HDBFS', 'book_carrying_value_inr_crore': 9500.0}])
               # Verify Cartesian-free views execute cleanly ([HIGH-07])
               async with await psycopg.AsyncConnection.connect('postgresql://fa_rag:fa_rag_ci_password@127.0.0.1:5432/fa_rag_ci') as conn:
                   async with conn.cursor() as cur:

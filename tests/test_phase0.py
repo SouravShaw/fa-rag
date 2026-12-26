@@ -4,6 +4,7 @@ import math
 from datetime import date
 from pathlib import Path
 
+import pytest
 import yaml
 
 from fa_rag.ingestion.chunking import (
@@ -281,6 +282,8 @@ def test_prechunked_lecture_jsonl_ingestion(tmp_path: Path) -> None:
     from fa_rag.ingestion.lecture_ingestor import ingest_lectures_directory
 
     jsonl_path = REPO_ROOT / "data" / "lectures" / "fa_course_lectures.jsonl"
+    if not jsonl_path.exists():
+        pytest.skip("local-only lecture dataset (data/ is gitignored); absent in CI")
     bundles = ingest_prechunked_lecture_file(jsonl_path, published_on=date(2019, 10, 1))
 
     assert len(bundles) == 11
