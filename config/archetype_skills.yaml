@@ -1,0 +1,234 @@
+version: "2.6.3"
+
+archetypes:
+  core_compounder:
+    taxonomy_type: c_and_i_indas
+    default_basis: consolidated
+    blocked_metrics: []
+    primary_valuation:
+      - ev_to_ebitda_reported
+      - pe_ttm
+      - adjusted_pe_ttm
+      - reverse_dcf_fcf
+    reverse_dcf_checks:
+      - damodaran_reinvestment_feasibility
+      - indian_nifty500_cap_base_rate
+      - transparent_inr_wacc_from_macro_anchors
+    core_metrics:
+      - roce_ebit
+      - rnoa
+      - roic_incl_goodwill
+      - roic_ex_goodwill
+      - roiic_3y
+      - roiic_5y
+      - roe
+      - cfo_to_ebitda
+      - cfo_to_pat_5y
+      - interest_coverage
+      - d_e_ex_leases
+      - capex_to_depreciation
+      - effective_tax_rate_pct
+      - beneish_m_score
+      - ccc_days
+    industry_kpi_hints: [volume_growth, realization_per_unit, sssg, distribution_outlets, attrition_or_utilization, deal_tcv]
+    moat_focus: [brand_power, distribution_reach, switching_costs, network_effects, patents_ip]
+    valuation_lenses: [pe_vs_median_5y_10y, forward_peg, p_cf, reverse_dcf_macro_anchors]
+    special_guardrails:
+      - "Flag peak operating margins as competition/mean-reversion risk."
+      - "Distinguish growth-capex negative FCF from maintenance-capex bleed using capex_to_depreciation."
+      - "Compute NOPAT strictly excluding Schedule III Other Income; report both ROIC_incl_goodwill and ROIC_ex_goodwill."
+
+  lease_heavy:
+    taxonomy_type: c_and_i_indas
+    default_basis: consolidated
+    ind_as_116_threshold_pct: 20.0
+    blocked_metrics: []
+    primary_valuation:
+      - ev_to_ebitda_pre_ind_as_116
+      - ev_to_ebitda_reported
+      - pe_ttm
+      - reverse_dcf_fcf
+    pairing_enforcement: true
+    core_metrics:
+      - ev_to_ebitda_reported
+      - ev_to_ebitda_pre_ind_as_116
+      - roic_ex_goodwill
+      - d_e_ex_leases
+      - interest_coverage
+      - cfo_to_ebitda
+      - capex_to_depreciation
+    industry_kpi_hints: [sssg, store_or_bed_payback_years, occupancy_or_arpob, rent_to_revenue_pct, unit_scale_compounding]
+    moat_focus: [low_cost_advantage, distribution_reach, brand_power]
+    valuation_lenses: [paired_ev_ebitda_indas116, p_cf, store_rollout_payback]
+    special_guardrails:
+      - "Always pair EV_ex_leases with Pre-Ind-AS-116 Cash EBITDA and EV_incl_leases with Reported EBITDA."
+      - "Present Ind-AS 116 lease liabilities separately from bank borrowings; note lease-interest impact on reported interest coverage."
+    notes: "Always pair EV_ex_leases with Pre-Ind-AS-116 Cash EBITDA and EV_incl_leases with Reported EBITDA."
+
+  conglomerate_sotp:
+    taxonomy_type: c_and_i_indas
+    default_basis: consolidated
+    sotp_trigger_listed_sub_pct_of_mcap: 15.0
+    default_holdco_discount_pct: 20.0
+    holdco_discount_sensitivity: [0.0, 20.0, 30.0]
+    block_consolidated_ev_if_nbfc_sub: true
+    blocked_metrics: []
+    blocked_metrics_if_nbfc_sub:
+      - ev_to_ebitda_reported
+      - ev_to_ebitda_pre_ind_as_116
+    minority_interest_valuation: market_value_for_listed_subs
+    examples: ["GRASIM", "M&M", "LT", "BAJAJFINSV", "RELIANCE"]
+    industry_kpi_hints: [segment_ebit_mix, segment_capex_allocation, holdco_discount_pct, flagship_segment_growth]
+    moat_focus: [distribution_reach, low_cost_advantage, government_license, brand_power]
+    valuation_lenses: [sotp_standalone_plus_listed_subs, segment_ev_ebitda]
+    special_guardrails:
+      - "Hard-block consolidated EV/EBITDA whenever has_nbfc_subsidiary is TRUE."
+      - "Audit whether new segment expansions raised or diluted consolidated returns (size vs. return)."
+    notes: "Hard-block consolidated EV/EBITDA if has_nbfc_subsidiary=TRUE; value standalone core + sum(Stake * Listed Sub Market Cap * (1 - Holdco Discount))."
+
+  cyclical_commodity:
+    taxonomy_type: c_and_i_indas
+    default_basis: consolidated
+    blocked_metrics: []
+    primary_valuation:
+      - mid_cycle_5y_7y_normalized_ebitda
+      - pb_vs_through_cycle_roe
+      - ev_per_tonne_quoted
+    core_metrics:
+      - roce_ebit
+      - interest_coverage
+      - d_e_ex_leases
+      - cfo_to_ebitda
+      - capex_to_depreciation
+    industry_kpi_hints: [ebitda_per_ton, capacity_utilization, captive_raw_material_pct, realization_spread]
+    moat_focus: [low_cost_advantage, government_license]
+    valuation_lenses: [mid_cycle_ev_ebitda, pb_vs_through_cycle_roe, ev_per_ton_replacement_cost]
+    special_guardrails:
+      - "Trigger Cyclical Peak Trap warning if low P/E coincides with multi-year peak operating margins."
+      - "Stress-test interest coverage under a severe commodity margin downturn."
+    forensic_caveat: "High AQI/LVGI during capex expansions can cause Beneish false positives; rely on Nifty-200 sector percentiles and CFO/EBITDA."
+
+  psu_utility:
+    taxonomy_type: c_and_i_indas
+    default_basis: consolidated
+    blocked_metrics: []
+    primary_valuation:
+      - regulated_equity_assured_roe
+      - dividend_yield_vs_10y_gsec
+      - pb_ratio
+    governance_checks:
+      - govt_ofs_overhang
+      - regulated_tariff_order_risk
+    core_metrics:
+      - roe
+      - roce_ebit
+      - interest_coverage
+      - d_e_ex_leases
+      - cfo_to_ebitda
+    industry_kpi_hints: [regulated_equity_base, plant_load_factor, tariff_order_visibility, receivables_from_discoms_days]
+    moat_focus: [government_license, low_cost_advantage]
+    valuation_lenses: [pb_vs_regulated_roe, dividend_yield_vs_gsec_10y, ev_ebitda]
+    special_guardrails:
+      - "Verify whether high dividends are funded by genuine surplus FCF or rising borrowings."
+      - "Apply post-April 2020 slab-rate dividend taxation (DDT abolished) when comparing dividend yield against 10Y G-Sec."
+
+  bank:
+    default_basis: standalone
+    taxonomy_type: bank_igaap
+    blocked_metrics:
+      - reported_ebitda
+      - ebitda_margin_pct
+      - ev_to_ebitda_reported
+      - ev_to_ebitda_pre_ind_as_116
+      - d_e_ex_leases
+      - beneish_m_score
+      - cfo_to_ebitda
+      - cfo_to_pat_5y
+      - ccc_days
+    primary_valuation:
+      - bank_core_p_abv
+      - subsidiary_sotp
+      - excess_return_roe_vs_coe
+    core_kpis:
+      - nim_pct
+      - gnpa_pct
+      - nnpa_pct
+      - crar_pct
+      - roa_pct
+      - cd_ratio_pct
+      - cost_to_income_pct
+      - casa_pct_quoted
+      - pcr_pct_quoted
+      - slippage_ratio_quoted
+      - credit_cost_quoted
+      - rbi_divergence_flag
+    industry_kpi_hints: [advances_growth_yoy, deposit_granularity, retail_vs_corporate_mix, credit_cost_bps]
+    moat_focus: [low_cost_advantage, switching_costs, distribution_reach, government_license]
+    valuation_lenses: [core_p_abv_vs_roe_roa, listed_subsidiary_sotp]
+    special_guardrails:
+      - "Never assess NNPA in isolation; triangulate with GNPA, PCR (quoted), and Slippage Ratio (quoted)."
+      - "Pair CASA % (quoted) strictly with Cost of Funds to detect expensive bought CASA."
+      - "Default strictly to standalone basis so insurance/AMC/broking subsidiaries do not distort core banking KPIs."
+    notes: "Default ALL operational & asset-quality KPIs to Standalone basis so insurance/AMC/broking subsidiaries do not distort banking ratios."
+
+  nbfc:
+    default_basis: consolidated
+    taxonomy_type: nbfc_indas
+    blocked_metrics:
+      - reported_ebitda
+      - ebitda_margin_pct
+      - ev_to_ebitda_reported
+      - ev_to_ebitda_pre_ind_as_116
+      - d_e_ex_leases
+      - beneish_m_score
+      - cfo_to_ebitda
+      - cfo_to_pat_5y
+      - ccc_days
+    primary_valuation:
+      - pb_ratio
+      - excess_return_roe_vs_coe
+      - pe_ttm
+    core_kpis:
+      - nim_pct
+      - gnpa_pct
+      - nnpa_pct
+      - crar_pct
+      - roa_pct
+      - aum_growth_quoted
+    industry_kpi_hints: [aum_growth_yoy, average_ticket_size, alm_short_term_mismatch, credit_cost_bps, underwriting_turnaround_time]
+    moat_focus: [low_cost_advantage, distribution_reach, switching_costs]
+    valuation_lenses: [pb_vs_sustainable_roe_roa]
+    special_guardrails:
+      - "Inspect ALM maturity buckets (when PDF/concall available) for short-term borrowing funding long-term loans."
+
+  insurer:
+    default_basis: standalone
+    taxonomy_type: insurer_irdai_indas117
+    accounting_regime_break_date: "2026-04-01"
+    blocked_metrics:
+      - reported_ebitda
+      - ebitda_margin_pct
+      - ev_to_ebitda_reported
+      - ev_to_ebitda_pre_ind_as_116
+      - d_e_ex_leases
+      - beneish_m_score
+      - cfo_to_ebitda
+      - cfo_to_pat_5y
+      - ccc_days
+    primary_valuation:
+      - pb_ratio
+      - p_to_ev_quoted
+      - vnb_margin_quoted
+    core_kpis:
+      - net_premium_earned
+      - solvency_ratio
+      - vnb_margin_quoted
+      - p_to_ev_quoted
+      - persistency_13m_quoted
+    industry_kpi_hints: [ape_growth, banca_vs_agency_mix, persistency_ratio, vnb_margin]
+    moat_focus: [distribution_reach, brand_power, government_license]
+    valuation_lenses: [price_to_embedded_value, vnb_multiple, pb_ratio]
+    special_guardrails:
+      - "Keep standalone statutory basis for Form A-RA policyholder accounts and solvency ratio."
+      - "Flag FY26-27 irdai_schedule_ii vs. irdai_ind_as_117 accounting comparability seam prominently."
+    notes: "Flag April 1, 2026 IRDAI Ind-AS 117 parallel-reporting transition on all multi-year trend charts."

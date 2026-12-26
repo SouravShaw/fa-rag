@@ -1,0 +1,309 @@
+version: "2.6"
+currency_canonical: "INR_CRORE"
+
+metrics:
+  # ------------------------------------------------------------------
+  # 1. DYNAMIC VALUATION MULTIPLES (Computed at :as_of in Compute Stage)
+  # ------------------------------------------------------------------
+  market_cap:
+    category: valuation
+    unit: inr_crore
+    formula: "adj_close_price * adjusted_shares_outstanding"
+    applicable_company_types: [non_financial, bank, nbfc, insurer]
+    notes: "Uses point-in-time issued shares adjusted inversely (1/f) for post-period splits/bonuses, never weighted_avg_diluted_shares."
+
+  pe_ttm:
+    category: valuation
+    unit: ratio
+    formula: "market_cap / ttm_attributable_pat"
+    applicable_company_types: [non_financial, bank, nbfc, insurer]
+    negative_denom_rule: "nm_negative_denom"
+    notes: "Computed at aggregate level (Market Cap / Attributable PAT ex-minority interest) to avoid per-share drift."
+
+  adjusted_pe_ttm:
+    category: valuation
+    unit: ratio
+    formula: "market_cap / ttm_adjusted_attributable_pat"
+    applicable_company_types: [non_financial, bank, nbfc, insurer]
+    negative_denom_rule: "nm_negative_denom"
+    notes: "Excludes tax-effected exceptional items from Attributable PAT."
+
+  ev_incl_leases:
+    category: valuation
+    unit: inr_crore
+    formula: "market_cap + total_debt_incl_leases + market_or_book_minority_interest + preference_capital - cash_and_liquid_investments - associates_investments"
+    applicable_company_types: [non_financial]
+    blocked_if_company_flag: has_nbfc_subsidiary
+    recovery_hint: "Consolidated EV is invalid when a company consolidates a Bank/NBFC subsidiary (e.g. L&T, M&M, Bajaj Finserv). Use SOTP valuation instead."
+
+  ev_ex_leases:
+    category: valuation
+    unit: inr_crore
+    formula: "market_cap + financial_debt_ex_leases + market_or_book_minority_interest + preference_capital - cash_and_liquid_investments - associates_investments"
+    applicable_company_types: [non_financial]
+    blocked_if_company_flag: has_nbfc_subsidiary
+
+  ev_to_ebitda_reported:
+    category: valuation
+    unit: ratio
+    formula: "ev_incl_leases / ttm_reported_ebitda"
+    applicable_company_types: [non_financial]
+    blocked_if_company_flag: has_nbfc_subsidiary
+    negative_denom_rule: "nm_negative_denom"
+    pairing_rule: "strict_post_ind_as_116"
+
+  ev_to_ebitda_pre_ind_as_116:
+    category: valuation
+    unit: ratio
+    formula: "ev_ex_leases / ttm_pre_ind_as_116_cash_ebitda"
+    applicable_company_types: [non_financial]
+    blocked_if_company_flag: has_nbfc_subsidiary
+    negative_denom_rule: "nm_negative_denom"
+    pairing_rule: "strict_pre_ind_as_116"
+
+  pb_ratio:
+    category: valuation
+    unit: ratio
+    formula: "market_cap / attributable_net_worth"
+    applicable_company_types: [non_financial, bank, nbfc, insurer]
+    negative_denom_rule: "nm_negative_denom"
+
+  bank_core_p_abv:
+    category: valuation
+    unit: ratio
+    formula: "(market_cap - post_discount_subsidiary_value) / (standalone_net_worth - standalone_net_npa)"
+    applicable_company_types: [bank]
+    default_basis: standalone
+    negative_denom_rule: "nm_negative_denom"
+
+  # ------------------------------------------------------------------
+  # 2. OPERATING VS. FINANCING REFORMULATION (Non-Financials)
+  # ------------------------------------------------------------------
+  rnoa:
+    category: profitability
+    unit: pct
+    formula: "(operating_ebit * (1 - effective_operating_tax_rate)) / avg_net_operating_assets"
+    applicable_company_types: [non_financial]
+    notes: "NOPAT strictly excludes Other Income (treasury/Ind-AS 109 gains); NOA retains 2% of revenue as operating cash."
+    balance_sheet_frequency: half_yearly
+
+  roic_incl_goodwill:
+    category: profitability
+    unit: pct
+    formula: "nopat_ex_other_income / avg_invested_capital_incl_goodwill"
+    applicable_company_types: [non_financial]
+    notes: "Evaluates management M&A and total capital allocation discipline."
+
+  roic_ex_goodwill:
+    category: profitability
+    unit: pct
+    formula: "nopat_ex_other_income / avg_invested_capital_ex_goodwill"
+    applicable_company_types: [non_financial]
+    notes: "Evaluates organic business unit economics; feeds Damodaran reinvestment feasibility check."
+
+  roiic_3y:
+    category: profitability
+    unit: pct
+    formula: "(nopat_t - nopat_t_minus_3) / cumulative_net_reinvestment_3y"
+    applicable_company_types: [non_financial]
+    negative_denom_rule: "nm_negative_denom"
+    negative_denom_label: "Self-funding / Negative Working Capital (ROIIC N/M)"
+
+  roiic_5y:
+    category: profitability
+    unit: pct
+    formula: "(nopat_t - nopat_t_minus_5) / cumulative_net_reinvestment_5y"
+    applicable_company_types: [non_financial]
+    negative_denom_rule: "nm_negative_denom"
+    negative_denom_label: "Self-funding / Negative Working Capital (ROIIC N/M)"
+
+  # ------------------------------------------------------------------
+  # 3. INDIAN FORENSIC & EARNINGS QUALITY SUITE
+  # ------------------------------------------------------------------
+  cfo_to_ebitda:
+    category: forensic
+    unit: pct
+    formula: "cfo / reported_ebitda"
+    applicable_company_types: [non_financial]
+    balance_sheet_frequency: half_yearly
+    ambit_percentile: true
+
+  cfo_to_pat_5y:
+    category: forensic
+    unit: pct
+    formula: "sum_5y_cfo / sum_5y_pat"
+    applicable_company_types: [non_financial]
+    ambit_percentile: true
+
+  beneish_m_score:
+    category: forensic
+    unit: ratio
+    formula: "-4.84 + 0.920*DSRI + 0.528*GMI + 0.404*AQI + 0.892*SGI + 0.115*DEPI - 0.172*SGAI + 4.679*TATA - 0.327*LVGI"
+    flag_threshold: -1.78
+    flag_direction: "gt"
+    applicable_company_types: [non_financial]
+    ambit_percentile: true
+    notes: "Schedule III P&L reports expenses by nature (no explicit SG&A); SGAI uses documented Employee + Other Expenses proxy. Always display Nifty-200 relative percentile alongside raw score."
+
+  other_income_pct_pbt:
+    category: forensic
+    unit: pct
+    formula: "other_income / pbt"
+    applicable_company_types: [non_financial]
+    ambit_percentile: true
+
+  ccc_days:
+    category: forensic
+    unit: days
+    formula: "receivable_days + inventory_days - payable_days"
+    applicable_company_types: [non_financial]
+    balance_sheet_frequency: half_yearly
+    notes: "Reported for H1 and FY only (Reg-33 balance sheets are half-yearly; never interpolated)."
+
+  promoter_pledge_pct:
+    category: governance
+    unit: pct
+    formula: "pledged_shares / promoter_shares"
+    applicable_company_types: [non_financial, bank, nbfc, insurer]
+    tiers: [0.0, 10.0, 25.0, 50.0]
+    notes: "Quarterly aggregate from LODR Reg-31 SHP; intra-quarter events from SAST Reg-31."
+
+  financial_rpt_pct_networth:
+    category: governance
+    unit: pct
+    formula: "sum_rpt_loans_and_guarantees_to_group / net_worth"
+    applicable_company_types: [non_financial]
+    source_requirement: reg23_9_rpt
+
+  mnc_royalty_pct_pbt:
+    category: governance
+    unit: pct
+    formula: "sum_rpt_royalties / pbt"
+    applicable_company_types: [non_financial]
+    source_requirement: reg23_9_rpt
+
+  # ------------------------------------------------------------------
+  # 4. BANKING & NBFC OPERATIONAL KPIs
+  # ------------------------------------------------------------------
+  nim_pct:
+    category: banking_kpi
+    unit: pct
+    applicable_company_types: [bank, nbfc]
+    default_basis_bank: standalone
+    default_basis_nbfc: consolidated
+
+  gnpa_pct:
+    category: banking_kpi
+    unit: pct
+    applicable_company_types: [bank, nbfc]
+    default_basis_bank: standalone
+    default_basis_nbfc: consolidated
+
+  nnpa_pct:
+    category: banking_kpi
+    unit: pct
+    applicable_company_types: [bank, nbfc]
+    default_basis_bank: standalone
+    default_basis_nbfc: consolidated
+
+  crar_pct:
+    category: banking_kpi
+    unit: pct
+    applicable_company_types: [bank, nbfc]
+    default_basis_bank: standalone
+    default_basis_nbfc: consolidated
+
+# ------------------------------------------------------------------
+# 5. DETERMINISTIC VERIFIER-SAFE THRESHOLD STATUS TAG RULES
+#    Evaluated in `fa_rag.domain.skills.evaluate_fact_status_tag`
+#    so `Answer` never emits bare numeric benchmarks in company prose.
+# ------------------------------------------------------------------
+threshold_status_rules:
+  roce_ebit:
+    applies_to: [c_and_i_indas]
+    bands:
+      strong_capital_efficiency: ">= 20.0"
+      passes_durability_bar: "15.0 <= value < 20.0"
+      moderate_capital_efficiency: "10.0 <= value < 15.0"
+      below_capital_efficiency_bar: "< 10.0"
+
+  roe:
+    bands:
+      strong_equity_return: ">= 20.0"
+      passes_durability_bar: "15.0 <= value < 20.0"
+      moderate_equity_return: "10.0 <= value < 15.0"
+      below_equity_return_bar: "< 10.0"
+
+  d_e_ex_leases:
+    applies_to: [c_and_i_indas]
+    bands:
+      fortress_low_leverage: "< 0.5"
+      manageable_leverage: "0.5 <= value < 1.0"
+      elevated_leverage_watch: ">= 1.0"
+
+  interest_coverage:
+    applies_to: [c_and_i_indas]
+    bands:
+      comfortable_interest_buffer: ">= 4.0"
+      thin_interest_buffer: "3.0 <= value < 4.0"
+      below_lender_coverage_floor: "< 3.0"
+
+  cfo_to_ebitda:
+    applies_to: [c_and_i_indas]
+    bands:
+      strong_cash_conversion: ">= 70.0"
+      weak_cash_conversion_watch: "< 70.0"
+
+  cfo_to_pat_5y:
+    applies_to: [c_and_i_indas]
+    bands:
+      high_cash_conversion_quality: ">= 100.0"
+      acceptable_cash_conversion: "80.0 <= value < 100.0"
+      weak_cash_conversion_red_flag: "< 80.0"
+
+  fcf:
+    applies_to: [c_and_i_indas]
+    notes: "Disambiguates negative FCF using capex_to_depreciation (>= 1.5 -> growth_capex_investment_phase; < 1.5 -> maintenance_fcf_bleed_red_flag)."
+
+  effective_tax_rate_pct:
+    applies_to: [c_and_i_indas, nbfc_indas, bank_igaap]
+    bands:
+      aligned_with_statutory_115baa: "22.0 <= value <= 28.0"
+      low_tax_rate_verify_exemptions: "< 22.0"
+      elevated_tax_rate_watch: "> 28.0"
+
+  crar_pct:
+    applies_to: [bank_igaap, nbfc_indas]
+    bank_floor: 11.5
+    bank_strong: 16.0
+    nbfc_floor: 15.0
+    nbfc_strong: 18.0
+
+  nnpa_pct:
+    applies_to: [bank_igaap, nbfc_indas]
+    bands:
+      pristine_net_npa: "<= 0.5"
+      contained_net_npa: "0.5 < value <= 1.0"
+      elevated_asset_quality_stress: "> 1.0"
+
+  cd_ratio_pct:
+    applies_to: [bank_igaap]
+    bands:
+      balanced_credit_deposit_ratio: "<= 80.0"
+      moderate_cd_ratio_watch: "80.0 < value <= 85.0"
+      stretched_cd_ratio_funding_watch: "> 85.0"
+
+  solvency_ratio:
+    applies_to: [insurer_irdai_indas117]
+    bands:
+      strong_irdai_solvency_buffer: ">= 1.8"
+      adequate_above_irdai_floor: "1.5 <= value < 1.8"
+      near_or_below_irdai_solvency_floor: "< 1.5"
+
+  pledged_pct:
+    bands:
+      zero_promoter_pledge: "== 0.0"
+      low_promoter_pledge: "0.0 < value <= 10.0"
+      moderate_promoter_pledge_watch: "10.0 < value <= 25.0"
+      high_promoter_pledge_red_flag: "> 25.0"
+

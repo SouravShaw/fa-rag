@@ -1,0 +1,1398 @@
+# =====================================================================
+# Nifty 50 POC Master Catalog, Holdings, Peers, Macro Anchors & Regime Breaks
+# Spec Version: v2.6 (Phase 0 Structured Financial Data Foundation)
+#
+# Taxonomy & Basis Invariants enforced by `seed_loader.py`:
+#   - company_type == 'bank'    -> taxonomy_type='bank_igaap', default_basis='standalone'
+#   - company_type == 'nbfc'    -> taxonomy_type='nbfc_indas', default_basis='consolidated'
+#   - company_type == 'insurer' -> taxonomy_type='insurer_irdai_indas117', default_basis='standalone'
+#   - company_type == 'non_financial' -> taxonomy_type='c_and_i_indas', default_basis='consolidated'
+#   - has_nbfc_subsidiary == true -> hard-blocks consolidated EV/EBITDA in Compute Stage
+# =====================================================================
+
+version: "2.6"
+index_name: "NIFTY50"
+effective_from: "2025-04-01"
+
+companies:
+  # ------------------------- BANKS (bank_igaap, standalone default) -------------------------
+  - company_id: HDFCBANK
+    name: HDFC Bank Limited
+    nse_symbol: HDFCBANK
+    bse_code: "500180"
+    isin: INE040A01034
+    sector: Financial Services
+    industry: Private Sector Bank
+    company_type: bank
+    taxonomy_type: bank_igaap
+    analysis_archetype: bank
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: true
+    aliases: ["HDFC Bank", "HDFC"]
+
+  - company_id: ICICIBANK
+    name: ICICI Bank Limited
+    nse_symbol: ICICIBANK
+    bse_code: "532174"
+    isin: INE090A01021
+    sector: Financial Services
+    industry: Private Sector Bank
+    company_type: bank
+    taxonomy_type: bank_igaap
+    analysis_archetype: bank
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: false
+    aliases: ["ICICI Bank", "ICICI"]
+
+  - company_id: SBIN
+    name: State Bank of India
+    nse_symbol: SBIN
+    bse_code: "500112"
+    isin: INE062A01020
+    sector: Financial Services
+    industry: Public Sector Bank
+    company_type: bank
+    taxonomy_type: bank_igaap
+    analysis_archetype: bank
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: true
+    aliases: ["SBI", "State Bank", "State Bank of India"]
+
+  - company_id: KOTAKBANK
+    name: Kotak Mahindra Bank Limited
+    nse_symbol: KOTAKBANK
+    bse_code: "500247"
+    isin: INE237A01028
+    sector: Financial Services
+    industry: Private Sector Bank
+    company_type: bank
+    taxonomy_type: bank_igaap
+    analysis_archetype: bank
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: true
+    aliases: ["Kotak Bank", "Kotak Mahindra", "Kotak"]
+
+  - company_id: AXISBANK
+    name: Axis Bank Limited
+    nse_symbol: AXISBANK
+    bse_code: "532215"
+    isin: INE238A01034
+    sector: Financial Services
+    industry: Private Sector Bank
+    company_type: bank
+    taxonomy_type: bank_igaap
+    analysis_archetype: bank
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: true
+    aliases: ["Axis Bank", "Axis"]
+
+  - company_id: INDUSINDBK
+    name: IndusInd Bank Limited
+    nse_symbol: INDUSINDBK
+    bse_code: "532187"
+    isin: INE095A01012
+    sector: Financial Services
+    industry: Private Sector Bank
+    company_type: bank
+    taxonomy_type: bank_igaap
+    analysis_archetype: bank
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["IndusInd Bank", "IndusInd"]
+
+  # ------------------------- NBFCs & FINANCIAL HOLDCOS (nbfc_indas) -------------------------
+  - company_id: BAJFINANCE
+    name: Bajaj Finance Limited
+    nse_symbol: BAJFINANCE
+    bse_code: "500034"
+    isin: INE296A01024
+    sector: Financial Services
+    industry: Non Banking Financial Company
+    company_type: nbfc
+    taxonomy_type: nbfc_indas
+    analysis_archetype: nbfc
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: true
+    aliases: ["Bajaj Finance", "BAF"]
+
+  - company_id: BAJAJFINSV
+    name: Bajaj Finserv Limited
+    nse_symbol: BAJAJFINSV
+    bse_code: "532978"
+    isin: INE918I01026
+    sector: Financial Services
+    industry: Financial Holding Company
+    company_type: nbfc
+    taxonomy_type: nbfc_indas
+    analysis_archetype: conglomerate_sotp
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: true
+    aliases: ["Bajaj Finserv"]
+
+  - company_id: SHRIRAMFIN
+    name: Shriram Finance Limited
+    nse_symbol: SHRIRAMFIN
+    bse_code: "511218"
+    isin: INE721A01047
+    sector: Financial Services
+    industry: Non Banking Financial Company
+    company_type: nbfc
+    taxonomy_type: nbfc_indas
+    analysis_archetype: nbfc
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: true
+    aliases: ["Shriram Finance", "STFC"]
+
+  - company_id: JIOFIN
+    name: Jio Financial Services Limited
+    nse_symbol: JIOFIN
+    bse_code: "543940"
+    isin: INE758E01017
+    sector: Financial Services
+    industry: Financial Holding Company
+    company_type: nbfc
+    taxonomy_type: nbfc_indas
+    analysis_archetype: conglomerate_sotp
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: true
+    aliases: ["Jio Financial", "JFSL"]
+
+  # ------------------------- INSURERS (insurer_irdai_indas117) -------------------------
+  - company_id: HDFCLIFE
+    name: HDFC Life Insurance Company Limited
+    nse_symbol: HDFCLIFE
+    bse_code: "540777"
+    isin: INE795G01014
+    sector: Financial Services
+    industry: Life Insurance
+    company_type: insurer
+    taxonomy_type: insurer_irdai_indas117
+    analysis_archetype: insurer
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["HDFC Life"]
+
+  - company_id: SBILIFE
+    name: SBI Life Insurance Company Limited
+    nse_symbol: SBILIFE
+    bse_code: "540719"
+    isin: INE123W01016
+    sector: Financial Services
+    industry: Life Insurance
+    company_type: insurer
+    taxonomy_type: insurer_irdai_indas117
+    analysis_archetype: insurer
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["SBI Life"]
+
+  # ------------------------- IT SERVICES -------------------------
+  - company_id: TCS
+    name: Tata Consultancy Services Limited
+    nse_symbol: TCS
+    bse_code: "532540"
+    isin: INE467B01029
+    sector: Information Technology
+    industry: IT Services & Consulting
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Tata Consultancy", "Tata Consultancy Services"]
+
+  - company_id: INFY
+    name: Infosys Limited
+    nse_symbol: INFY
+    bse_code: "500209"
+    isin: INE009A01021
+    sector: Information Technology
+    industry: IT Services & Consulting
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Infosys", "Infy"]
+
+  - company_id: HCLTECH
+    name: HCL Technologies Limited
+    nse_symbol: HCLTECH
+    bse_code: "532281"
+    isin: INE860A01027
+    sector: Information Technology
+    industry: IT Services & Consulting
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["HCL Tech", "HCL Technologies"]
+
+  - company_id: WIPRO
+    name: Wipro Limited
+    nse_symbol: WIPRO
+    bse_code: "507685"
+    isin: INE075A01022
+    sector: Information Technology
+    industry: IT Services & Consulting
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Wipro"]
+
+  - company_id: TECHM
+    name: Tech Mahindra Limited
+    nse_symbol: TECHM
+    bse_code: "532755"
+    isin: INE669C01036
+    sector: Information Technology
+    industry: IT Services & Consulting
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Tech Mahindra", "TechM"]
+
+  # ------------------------- CONGLOMERATES / LISTED-SUB HOLDCOS -------------------------
+  - company_id: RELIANCE
+    name: Reliance Industries Limited
+    nse_symbol: RELIANCE
+    bse_code: "500325"
+    isin: INE002A01018
+    sector: Oil Gas & Consumable Fuels
+    industry: Integrated Conglomerate
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: conglomerate_sotp
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: false
+    aliases: ["Reliance", "Reliance Industries", "RIL"]
+
+  - company_id: LT
+    name: Larsen & Toubro Limited
+    nse_symbol: LT
+    bse_code: "500510"
+    isin: INE018A01030
+    sector: Construction
+    industry: Engineering & Infrastructure
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: conglomerate_sotp
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: true
+    aliases: ["L&T", "Larsen & Toubro", "Larsen and Toubro"]
+
+  - company_id: GRASIM
+    name: Grasim Industries Limited
+    nse_symbol: GRASIM
+    bse_code: "500300"
+    isin: INE047A01021
+    sector: Construction Materials
+    industry: Diversified Holdco & Chemicals
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: conglomerate_sotp
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: true
+    aliases: ["Grasim", "Grasim Industries"]
+
+  - company_id: M&M
+    name: Mahindra & Mahindra Limited
+    nse_symbol: M&M
+    bse_code: "500520"
+    isin: INE101A01026
+    sector: Automobile and Auto Components
+    industry: Passenger & Utility Vehicles
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: conglomerate_sotp
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: true
+    aliases: ["Mahindra", "Mahindra & Mahindra", "MM"]
+
+  - company_id: ADANIENT
+    name: Adani Enterprises Limited
+    nse_symbol: ADANIENT
+    bse_code: "512599"
+    isin: INE423A01024
+    sector: Metals & Mining
+    industry: Diversified Infrastructure Incubator
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: conglomerate_sotp
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: false
+    aliases: ["Adani Enterprises", "AEL"]
+
+  # ------------------------- FMCG & CONSUMER COMPOUNDERS -------------------------
+  - company_id: HINDUNILVR
+    name: Hindustan Unilever Limited
+    nse_symbol: HINDUNILVR
+    bse_code: "500696"
+    isin: INE030A01027
+    sector: Fast Moving Consumer Goods
+    industry: Diversified FMCG
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["HUL", "Hindustan Unilever"]
+
+  - company_id: ITC
+    name: ITC Limited
+    nse_symbol: ITC
+    bse_code: "500875"
+    isin: INE154A01025
+    sector: Fast Moving Consumer Goods
+    industry: Diversified FMCG & Tobacco
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["ITC"]
+
+  - company_id: NESTLEIND
+    name: Nestle India Limited
+    nse_symbol: NESTLEIND
+    bse_code: "500790"
+    isin: INE239A01024
+    sector: Fast Moving Consumer Goods
+    industry: Packaged Foods
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Nestle", "Nestle India"]
+
+  - company_id: TATACONSUM
+    name: Tata Consumer Products Limited
+    nse_symbol: TATACONSUM
+    bse_code: "500800"
+    isin: INE192A01025
+    sector: Fast Moving Consumer Goods
+    industry: Tea, Coffee & Packaged Foods
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Tata Consumer", "TCPL"]
+
+  - company_id: ASIANPAINT
+    name: Asian Paints Limited
+    nse_symbol: ASIANPAINT
+    bse_code: "500820"
+    isin: INE021A01026
+    sector: Consumer Durables
+    industry: Paints & Coatings
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Asian Paints"]
+
+  - company_id: TITAN
+    name: Titan Company Limited
+    nse_symbol: TITAN
+    bse_code: "500114"
+    isin: INE280A01028
+    sector: Consumer Durables
+    industry: Gems, Jewellery & Watches
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: lease_heavy
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Titan", "Titan Company"]
+
+  - company_id: TRENT
+    name: Trent Limited
+    nse_symbol: TRENT
+    bse_code: "500251"
+    isin: INE849A01020
+    sector: Consumer Services
+    industry: Apparel Retail
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: lease_heavy
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Trent", "Westside", "Zudio"]
+
+  - company_id: ETERNAL
+    name: Eternal Limited
+    nse_symbol: ETERNAL
+    bse_code: "543320"
+    isin: INE758T01015
+    sector: Consumer Services
+    industry: Food Delivery & Quick Commerce
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: lease_heavy
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Zomato", "Eternal", "Blinkit"]
+
+  # ------------------------- AUTOMOBILES -------------------------
+  - company_id: MARUTI
+    name: Maruti Suzuki India Limited
+    nse_symbol: MARUTI
+    bse_code: "532500"
+    isin: INE585B01010
+    sector: Automobile and Auto Components
+    industry: Passenger Vehicles
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Maruti", "Maruti Suzuki", "MSIL"]
+
+  - company_id: TMPV
+    name: Tata Motors Passenger Vehicles Limited
+    nse_symbol: TMPV
+    bse_code: "500570"
+    isin: INE155A01022
+    sector: Automobile and Auto Components
+    industry: Passenger Vehicles
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: cyclical_commodity
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: true
+    aliases: ["Tata Motors", "TATAMOTORS", "Tata Motors Passenger Vehicles", "TMPV", "TaMo"]
+
+  - company_id: TMCV
+    name: Tata Motors Limited (Commercial Vehicles)
+    nse_symbol: TMCV
+    bse_code: "544593"
+    isin: INE1TAE01010
+    sector: Automobile and Auto Components
+    industry: Commercial Vehicles
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: cyclical_commodity
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    status: peer_only
+    aliases: ["Tata Motors CV", "Tata Motors Commercial Vehicles", "TMCV"]
+
+  - company_id: BAJAJ-AUTO
+    name: Bajaj Auto Limited
+    nse_symbol: BAJAJ-AUTO
+    bse_code: "532977"
+    isin: INE917I01010
+    sector: Automobile and Auto Components
+    industry: Two & Three Wheelers
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: true
+    aliases: ["Bajaj Auto"]
+
+  - company_id: EICHERMOT
+    name: Eicher Motors Limited
+    nse_symbol: EICHERMOT
+    bse_code: "505200"
+    isin: INE066A01021
+    sector: Automobile and Auto Components
+    industry: Motorcycles & Commercial Vehicles
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Eicher Motors", "Royal Enfield"]
+
+  - company_id: HEROMOTOCO
+    name: Hero MotoCorp Limited
+    nse_symbol: HEROMOTOCO
+    bse_code: "500182"
+    isin: INE158A01026
+    sector: Automobile and Auto Components
+    industry: Two Wheelers
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Hero MotoCorp", "Hero"]
+
+  # ------------------------- HEALTHCARE & PHARMA -------------------------
+  - company_id: SUNPHARMA
+    name: Sun Pharmaceutical Industries Limited
+    nse_symbol: SUNPHARMA
+    bse_code: "524715"
+    isin: INE044A01036
+    sector: Healthcare
+    industry: Pharmaceuticals
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Sun Pharma", "Sun Pharmaceutical"]
+
+  - company_id: DRREDDY
+    name: Dr. Reddy's Laboratories Limited
+    nse_symbol: DRREDDY
+    bse_code: "500124"
+    isin: INE089A01031
+    sector: Healthcare
+    industry: Pharmaceuticals
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Dr Reddy", "Dr. Reddy's", "DRL"]
+
+  - company_id: CIPLA
+    name: Cipla Limited
+    nse_symbol: CIPLA
+    bse_code: "500087"
+    isin: INE059A01026
+    sector: Healthcare
+    industry: Pharmaceuticals
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Cipla"]
+
+  - company_id: APOLLOHOSP
+    name: Apollo Hospitals Enterprise Limited
+    nse_symbol: APOLLOHOSP
+    bse_code: "508869"
+    isin: INE437A01024
+    sector: Healthcare
+    industry: Hospitals & Healthcare Facilities
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: lease_heavy
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Apollo Hospitals", "Apollo"]
+
+  # ------------------------- TELECOM, PORTS & DEFENCE -------------------------
+  - company_id: BHARTIARTL
+    name: Bharti Airtel Limited
+    nse_symbol: BHARTIARTL
+    bse_code: "532454"
+    isin: INE397D01024
+    sector: Telecommunication
+    industry: Telecom Services
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: lease_heavy
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: false
+    aliases: ["Airtel", "Bharti Airtel"]
+
+  - company_id: ADANIPORTS
+    name: Adani Ports and Special Economic Zone Limited
+    nse_symbol: ADANIPORTS
+    bse_code: "532921"
+    isin: INE742F01042
+    sector: Services
+    industry: Port & Port Services
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Adani Ports", "APSEZ"]
+
+  - company_id: BEL
+    name: Bharat Electronics Limited
+    nse_symbol: BEL
+    bse_code: "500049"
+    isin: INE263A01024
+    sector: Capital Goods
+    industry: Aerospace & Defense
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Bharat Electronics", "BEL"]
+
+  # ------------------------- METALS, MINING & CEMENT (cyclical_commodity) -------------------------
+  - company_id: ULTRACEMCO
+    name: UltraTech Cement Limited
+    nse_symbol: ULTRACEMCO
+    bse_code: "532538"
+    isin: INE481G01011
+    sector: Construction Materials
+    industry: Cement & Cement Products
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: cyclical_commodity
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["UltraTech", "UltraTech Cement"]
+
+  - company_id: TATASTEEL
+    name: Tata Steel Limited
+    nse_symbol: TATASTEEL
+    bse_code: "500470"
+    isin: INE081A01020
+    sector: Metals & Mining
+    industry: Ferrous Metals
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: cyclical_commodity
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Tata Steel"]
+
+  - company_id: JSWSTEEL
+    name: JSW Steel Limited
+    nse_symbol: JSWSTEEL
+    bse_code: "500228"
+    isin: INE019A01038
+    sector: Metals & Mining
+    industry: Ferrous Metals
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: cyclical_commodity
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["JSW Steel"]
+
+  - company_id: HINDALCO
+    name: Hindalco Industries Limited
+    nse_symbol: HINDALCO
+    bse_code: "500440"
+    isin: INE038A01020
+    sector: Metals & Mining
+    industry: Non-Ferrous Metals
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: cyclical_commodity
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Hindalco", "Novelis"]
+
+  # ------------------------- PSU UTILITIES & ENERGY (psu_utility) -------------------------
+  - company_id: NTPC
+    name: NTPC Limited
+    nse_symbol: NTPC
+    bse_code: "532555"
+    isin: INE733E01010
+    sector: Power
+    industry: Power Generation
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: psu_utility
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: false
+    aliases: ["NTPC"]
+
+  - company_id: POWERGRID
+    name: Power Grid Corporation of India Limited
+    nse_symbol: POWERGRID
+    bse_code: "532898"
+    isin: INE752E01010
+    sector: Power
+    industry: Power Transmission
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: psu_utility
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Power Grid", "PGCIL"]
+
+  - company_id: COALINDIA
+    name: Coal India Limited
+    nse_symbol: COALINDIA
+    bse_code: "533278"
+    isin: INE522F01014
+    sector: Oil Gas & Consumable Fuels
+    industry: Coal Mining
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: psu_utility
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: false
+    has_nbfc_subsidiary: false
+    aliases: ["Coal India", "CIL"]
+
+  - company_id: ONGC
+    name: Oil & Natural Gas Corporation Limited
+    nse_symbol: ONGC
+    bse_code: "500312"
+    isin: INE213A01029
+    sector: Oil Gas & Consumable Fuels
+    industry: Oil Exploration & Production
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: psu_utility
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    has_listed_subsidiaries: true
+    has_nbfc_subsidiary: false
+    aliases: ["ONGC", "Oil and Natural Gas"]
+
+  # ------------------------- LISTED SUBSIDIARIES & FORMER NIFTY 50 (peer_only / former_nifty50) -------------------------
+  # Seeded for live SOTP, Bank Core P/ABV pricing, and survivorship-free historical Nifty 50 screening.
+  - company_id: ABCAPITAL
+    name: Aditya Birla Capital Limited
+    nse_symbol: ABCAPITAL
+    bse_code: "540691"
+    isin: INE674K01013
+    sector: Financial Services
+    industry: Non Banking Financial Company
+    company_type: nbfc
+    taxonomy_type: nbfc_indas
+    analysis_archetype: nbfc
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["Aditya Birla Capital", "AB Capital"]
+
+  - company_id: M&MFIN
+    name: Mahindra & Mahindra Financial Services Limited
+    nse_symbol: M&MFIN
+    bse_code: "532720"
+    isin: INE774D01024
+    sector: Financial Services
+    industry: Non Banking Financial Company
+    company_type: nbfc
+    taxonomy_type: nbfc_indas
+    analysis_archetype: nbfc
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["Mahindra Finance", "MMFS"]
+
+  - company_id: LTF
+    name: L&T Finance Limited
+    nse_symbol: LTF
+    bse_code: "533519"
+    isin: INE498L01015
+    sector: Financial Services
+    industry: Non Banking Financial Company
+    company_type: nbfc
+    taxonomy_type: nbfc_indas
+    analysis_archetype: nbfc
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["L&T Finance", "LTFH"]
+
+  - company_id: LTIM
+    name: LTM Limited (formerly LTIMindtree Limited)
+    nse_symbol: LTM
+    bse_code: "540005"
+    isin: INE214T01019
+    sector: Information Technology
+    industry: IT Services & Consulting
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: former_nifty50
+    aliases: ["LTIMindtree", "L&T Infotech", "LTM", "LTIM"]
+
+  - company_id: HDFCAMC
+    name: HDFC Asset Management Company Limited
+    nse_symbol: HDFCAMC
+    bse_code: "541729"
+    isin: INE127D01025
+    sector: Financial Services
+    industry: Asset Management
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["HDFC AMC"]
+
+  - company_id: SBICARD
+    name: SBI Cards and Payment Services Limited
+    nse_symbol: SBICARD
+    bse_code: "543066"
+    isin: INE018E01016
+    sector: Financial Services
+    industry: Non Banking Financial Company
+    company_type: nbfc
+    taxonomy_type: nbfc_indas
+    analysis_archetype: nbfc
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["SBI Cards", "SBI Card"]
+
+  - company_id: ICICIGI
+    name: ICICI Lombard General Insurance Company Limited
+    nse_symbol: ICICIGI
+    bse_code: "540716"
+    isin: INE765G01017
+    sector: Financial Services
+    industry: General Insurance
+    company_type: insurer
+    taxonomy_type: insurer_irdai_indas117
+    analysis_archetype: insurer
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["ICICI Lombard"]
+
+  - company_id: ICICIPRULI
+    name: ICICI Life Insurance Limited (formerly ICICI Prudential Life Insurance Company Limited)
+    nse_symbol: ICICILIFE
+    bse_code: "540133"
+    isin: INE726G01019
+    sector: Financial Services
+    industry: Life Insurance
+    company_type: insurer
+    taxonomy_type: insurer_irdai_indas117
+    analysis_archetype: insurer
+    default_basis: standalone
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["ICICI Pru Life", "ICICI Prudential Life", "ICICILIFE", "ICICI Life", "ICICIPRULI"]
+
+  - company_id: BPCL
+    name: Bharat Petroleum Corporation Limited
+    nse_symbol: BPCL
+    bse_code: "500547"
+    isin: INE029A01011
+    sector: Oil Gas & Consumable Fuels
+    industry: Refining & Marketing
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: psu_utility
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: former_nifty50
+    aliases: ["Bharat Petroleum"]
+
+  - company_id: BRITANNIA
+    name: Britannia Industries Limited
+    nse_symbol: BRITANNIA
+    bse_code: "500825"
+    isin: INE216A01030
+    sector: Fast Moving Consumer Goods
+    industry: Packaged Foods
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: core_compounder
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: former_nifty50
+    aliases: ["Britannia"]
+
+  - company_id: INDUSTOWER
+    name: Indus Towers Limited
+    nse_symbol: INDUSTOWER
+    bse_code: "534816"
+    isin: INE121J01017
+    sector: Telecommunication
+    industry: Telecom Infrastructure
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: lease_heavy
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["Indus Towers"]
+
+  - company_id: NTPCGREEN
+    name: NTPC Green Energy Limited
+    nse_symbol: NTPCGREEN
+    bse_code: "544289"
+    isin: INE0ONG01011
+    sector: Power
+    industry: Renewable Power Generation
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: psu_utility
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["NTPC Green", "NTPC Green Energy"]
+
+  - company_id: HINDPETRO
+    name: Hindustan Petroleum Corporation Limited
+    nse_symbol: HINDPETRO
+    bse_code: "500104"
+    isin: INE094A01015
+    sector: Oil Gas & Consumable Fuels
+    industry: Refining & Marketing
+    company_type: non_financial
+    taxonomy_type: c_and_i_indas
+    analysis_archetype: psu_utility
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["HPCL", "Hindustan Petroleum"]
+
+  - company_id: HDBFS
+    name: HDB Financial Services Limited
+    nse_symbol: HDBFS
+    bse_code: "544429"
+    isin: INE756I01012
+    sector: Financial Services
+    industry: Non Banking Financial Company
+    company_type: nbfc
+    taxonomy_type: nbfc_indas
+    analysis_archetype: nbfc
+    default_basis: consolidated
+    fiscal_year_end_month: 3
+    status: peer_only
+    aliases: ["HDB Financial", "HDB Financial Services"]
+
+# =====================================================================
+# Listed-Subsidiary Holdings for SOTP & Bank Core P/ABV Valuation
+# =====================================================================
+entity_holdings:
+  - parent_company_id: GRASIM
+    subsidiary_name: UltraTech Cement Limited
+    subsidiary_company_id: ULTRACEMCO
+    listed_nse_symbol: ULTRACEMCO
+    stake_pct: 57.27
+    is_consolidated: true
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: GRASIM
+    subsidiary_name: Aditya Birla Capital Limited
+    subsidiary_company_id: ABCAPITAL
+    listed_nse_symbol: ABCAPITAL
+    stake_pct: 52.50
+    is_consolidated: true
+    is_financial_lender: true
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: BAJAJFINSV
+    subsidiary_name: Bajaj Finance Limited
+    subsidiary_company_id: BAJFINANCE
+    listed_nse_symbol: BAJFINANCE
+    stake_pct: 51.34
+    is_consolidated: true
+    is_financial_lender: true
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: M&M
+    subsidiary_name: Tech Mahindra Limited
+    subsidiary_company_id: TECHM
+    listed_nse_symbol: TECHM
+    stake_pct: 25.10
+    is_consolidated: false
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: M&M
+    subsidiary_name: Mahindra & Mahindra Financial Services Limited
+    subsidiary_company_id: M&MFIN
+    listed_nse_symbol: M&MFIN
+    stake_pct: 52.16
+    is_consolidated: true
+    is_financial_lender: true
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: LT
+    subsidiary_name: L&T Finance Limited
+    subsidiary_company_id: LTF
+    listed_nse_symbol: LTF
+    stake_pct: 66.20
+    is_consolidated: true
+    is_financial_lender: true
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: LT
+    subsidiary_name: LTIMindtree Limited
+    subsidiary_company_id: LTIM
+    listed_nse_symbol: LTM
+    stake_pct: 68.60
+    is_consolidated: true
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: HDFCBANK
+    subsidiary_name: HDFC Life Insurance Company Limited
+    subsidiary_company_id: HDFCLIFE
+    listed_nse_symbol: HDFCLIFE
+    stake_pct: 50.33
+    is_consolidated: true
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: HDFCBANK
+    subsidiary_name: HDFC Asset Management Company Limited
+    subsidiary_company_id: HDFCAMC
+    listed_nse_symbol: HDFCAMC
+    stake_pct: 52.50
+    is_consolidated: true
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: SBIN
+    subsidiary_name: SBI Life Insurance Company Limited
+    subsidiary_company_id: SBILIFE
+    listed_nse_symbol: SBILIFE
+    stake_pct: 55.40
+    is_consolidated: true
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: SBIN
+    subsidiary_name: SBI Cards and Payment Services Limited
+    subsidiary_company_id: SBICARD
+    listed_nse_symbol: SBICARD
+    stake_pct: 68.60
+    is_consolidated: true
+    is_financial_lender: true
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: ICICIBANK
+    subsidiary_name: ICICI Lombard General Insurance Company Limited
+    subsidiary_company_id: ICICIGI
+    listed_nse_symbol: ICICIGI
+    stake_pct: 51.30
+    is_consolidated: true
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: ICICIBANK
+    subsidiary_name: ICICI Prudential Life Insurance Company Limited
+    subsidiary_company_id: ICICIPRULI
+    listed_nse_symbol: ICICILIFE
+    stake_pct: 51.20
+    is_consolidated: true
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+  - parent_company_id: HDFCBANK
+    subsidiary_name: HDB Financial Services Limited
+    subsidiary_company_id: HDBFS
+    listed_nse_symbol: HDBFS
+    stake_pct: 74.19
+    is_consolidated: true
+    is_financial_lender: true
+    default_holdco_disc_pct: 20.0
+    effective_from: "2025-07-02"
+
+  - parent_company_id: BHARTIARTL
+    subsidiary_name: Indus Towers Limited
+    subsidiary_company_id: INDUSTOWER
+    listed_nse_symbol: INDUSTOWER
+    stake_pct: 50.00
+    is_consolidated: true
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2024-11-18"
+
+  - parent_company_id: NTPC
+    subsidiary_name: NTPC Green Energy Limited
+    subsidiary_company_id: NTPCGREEN
+    listed_nse_symbol: NTPCGREEN
+    stake_pct: 89.01
+    is_consolidated: true
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2024-11-27"
+
+  - parent_company_id: ONGC
+    subsidiary_name: Hindustan Petroleum Corporation Limited
+    subsidiary_company_id: HINDPETRO
+    listed_nse_symbol: HINDPETRO
+    stake_pct: 54.90
+    is_consolidated: true
+    is_financial_lender: false
+    default_holdco_disc_pct: 20.0
+    effective_from: "2020-04-01"
+
+# =====================================================================
+# SCD-2 Historical Nifty 50 Index Membership Intervals (Survivorship-Bias Mitigation)
+# Tracks recent additions (TRENT, BEL, ETERNAL, JIOFIN, SHRIRAMFIN) and exclusions
+# (LTIM, BPCL, BRITANNIA) so historical `as_of` screens never leak future additions.
+# =====================================================================
+index_membership_history:
+  - company_id: SHRIRAMFIN
+    effective_from: "2024-03-28"
+    effective_to: null
+  - company_id: TRENT
+    effective_from: "2024-09-30"
+    effective_to: null
+  - company_id: BEL
+    effective_from: "2024-09-30"
+    effective_to: null
+  - company_id: ETERNAL
+    effective_from: "2025-03-28"
+    effective_to: null
+  - company_id: JIOFIN
+    effective_from: "2025-03-28"
+    effective_to: null
+  - company_id: LTIM
+    effective_from: "2023-07-13"
+    effective_to: "2024-09-29"
+  - company_id: BPCL
+    effective_from: "2020-04-01"
+    effective_to: "2025-03-27"
+  - company_id: BRITANNIA
+    effective_from: "2020-04-01"
+    effective_to: "2025-03-27"
+
+# =====================================================================
+# Baseline Peer Groups (symmetric pairs generated by `seed_loader.py`)
+# =====================================================================
+peer_groups:
+  - reason: "Nifty 50 Commercial & Private Sector Banks"
+    members: [HDFCBANK, ICICIBANK, KOTAKBANK, AXISBANK, INDUSINDBK, SBIN]
+  - reason: "Nifty 50 Tier-1 IT Services"
+    members: [TCS, INFY, HCLTECH, WIPRO, TECHM, LTIM]
+  - reason: "Nifty 50 NBFCs & Financial Services"
+    members: [BAJFINANCE, BAJAJFINSV, SHRIRAMFIN, JIOFIN, ABCAPITAL, LTF, M&MFIN, SBICARD]
+  - reason: "Nifty 50 Insurers"
+    members: [HDFCLIFE, SBILIFE, ICICIPRULI, ICICIGI]
+  - reason: "Nifty 50 Diversified FMCG"
+    members: [HINDUNILVR, ITC, NESTLEIND, TATACONSUM, BRITANNIA]
+  - reason: "Nifty 50 Passenger & Commercial Auto"
+    members: [MARUTI, M&M, TMPV, TMCV]
+  - reason: "Nifty 50 Two-Wheelers"
+    members: [BAJAJ-AUTO, EICHERMOT, HEROMOTOCO]
+  - reason: "Nifty 50 Pharmaceuticals & Healthcare"
+    members: [SUNPHARMA, DRREDDY, CIPLA, APOLLOHOSP]
+  - reason: "Nifty 50 Metals & Mining"
+    members: [TATASTEEL, JSWSTEEL, HINDALCO]
+  - reason: "Nifty 50 PSU Power & Energy"
+    members: [NTPC, POWERGRID, COALINDIA, ONGC, BPCL]
+  - reason: "Nifty 50 Construction Materials & Capital Goods"
+    members: [ULTRACEMCO, GRASIM, LT, BEL]
+  - reason: "Nifty 50 Consumer Discretionary & Retail"
+    members: [TITAN, TRENT, ASIANPAINT, ETERNAL]
+
+# Directed SOTP / cross-sector benchmarks for multi-vertical conglomerates & single-sector leaders
+directed_peers:
+  - company_id: RELIANCE
+    reason: "Conglomerate SOTP Division Benchmarks (O2C: BPCL, Oil & Gas: ONGC, Digital/Telecom: BHARTIARTL, Retail: TRENT)"
+    peers: [BPCL, ONGC, BHARTIARTL, TRENT]
+  - company_id: ADANIENT
+    reason: "Conglomerate SOTP & Infrastructure Benchmarks"
+    peers: [ADANIPORTS, RELIANCE, LT, GRASIM]
+  - company_id: ADANIPORTS
+    reason: "Infrastructure & Logistics Benchmarks"
+    peers: [ADANIENT, LT, NTPC, POWERGRID]
+  - company_id: BHARTIARTL
+    reason: "Telecom & Digital Services Benchmarks"
+    peers: [RELIANCE, TCS, INFY, TRENT]
+  - company_id: HDFCAMC
+    reason: "Asset Management & Wealth Financial Benchmarks"
+    peers: [HDFCBANK, BAJFINANCE, JIOFIN, HDFCLIFE]
+
+# =====================================================================
+# Indian Macro Anchors (Reverse-DCF WACC / Sovereign Risk-Free Rate)
+# =====================================================================
+macro_anchors:
+  - anchor_date: "2025-03-31"
+    gsec_10y_pct: 6.58
+    sovereign_spread_pct: 1.50
+    india_erp_pct: 6.50
+    usd_inr: 85.46
+    brent_usd: 74.74
+    rbi_repo_pct: 6.25
+    source: "RBI 10Y G-Sec / Damodaran India ERP Benchmark (FY25)"
+  - anchor_date: "2026-03-31"
+    gsec_10y_pct: 6.45
+    sovereign_spread_pct: 1.40
+    india_erp_pct: 6.40
+    usd_inr: 86.20
+    brent_usd: 71.50
+    rbi_repo_pct: 5.75
+    source: "RBI 10Y G-Sec / Damodaran India ERP Benchmark (FY26)"
+
+# =====================================================================
+# Historical Entity Identifier Crosswalk (Rebrands / Demergers / Split ISINs)
+# =====================================================================
+identifier_history:
+  - company_id: TMPV
+    id_type: nse_symbol
+    id_value: TATAMOTORS
+    effective_from: "2000-01-01"
+    effective_to: "2025-10-13"
+    notes: "Pre-demerger Tata Motors ticker before Oct 2025 Commercial/Passenger Vehicle demerger (parent renamed to TMPV retaining ISIN INE155A01022; CV business spun off as TMCV)."
+  - company_id: ETERNAL
+    id_type: nse_symbol
+    id_value: ZOMATO
+    effective_from: "2021-07-23"
+    effective_to: "2025-04-08"
+    notes: "Pre-rebrand NSE ticker before Zomato Limited renamed to Eternal Limited."
+  - company_id: LTIM
+    id_type: nse_symbol
+    id_value: LTIM
+    effective_from: "2022-11-24"
+    effective_to: "2026-02-26"
+    notes: "Pre-rebrand NSE ticker before LTIMindtree Limited renamed to LTM Limited (retaining ISIN INE214T01019)."
+  - company_id: ICICIPRULI
+    id_type: nse_symbol
+    id_value: ICICIPRULI
+    effective_from: "2016-09-29"
+    effective_to: "2026-10-22"
+    notes: "Pre-rebrand NSE ticker before ICICI Prudential Life Insurance renamed to ICICI Life Insurance (ICICILIFE, retaining ISIN INE726G01019)."
+
+# =====================================================================
+# Mandatory Structural & Accounting Regime Breaks (v2.6 Section 4.5)
+# =====================================================================
+events:
+  - company_id: HDFCLIFE
+    event_date: "2026-04-01"
+    category: accounting_regime_break
+    title: "IRDAI Ind-AS 117 Parallel Reporting & FY27 Forbearance Window"
+    summary: "IRDAI brought Ind-AS 117 into effect April 1, 2026 with a 12-month forbearance window through March 31, 2027. Check filing-level financials.accounting_standard (irdai_schedule_ii vs irdai_ind_as_117) before comparing insurer peers in FY27."
+  - company_id: SBILIFE
+    event_date: "2026-04-01"
+    category: accounting_regime_break
+    title: "IRDAI Ind-AS 117 Parallel Reporting & FY27 Forbearance Window"
+    summary: "IRDAI brought Ind-AS 117 into effect April 1, 2026 with a 12-month forbearance window through March 31, 2027. Check filing-level financials.accounting_standard (irdai_schedule_ii vs irdai_ind_as_117) before comparing insurer peers in FY27."
+  - company_id: TMPV
+    event_date: "2025-10-14"
+    category: structural_break
+    title: "Tata Motors Commercial & Passenger Vehicle Demerger (TMPV / TMCV)"
+    summary: "Effective October 2025, Tata Motors demerged its Commercial Vehicles business into TMCV (INE1TAE01010) and renamed the Passenger Vehicles & JLR entity to TMPV (retaining INE155A01022); pre-demerger and post-demerger series are not directly comparable."
+  - company_id: HDFCBANK
+    event_date: "2023-07-01"
+    category: structural_break
+    title: "HDFC Limited Reverse Merger into HDFC Bank"
+    summary: "Effective July 1, 2023, HDFC Ltd merged into HDFC Bank; pre-merger and post-merger loan book, NIM, CD ratio, and share count exhibit a structural step change."
+  - company_id: RELIANCE
+    event_date: "2023-07-20"
+    category: structural_break
+    title: "Jio Financial Services Demerger (NSE SPOS)"
+    summary: "Demerger of Jio Financial Services effective ex-date July 20, 2023; apply NSE SPOS price_adj_multiplier strictly to historical prices only (never EPS/DPS/BVPS)."
+  - company_id: ITC
+    event_date: "2025-01-06"
+    category: structural_break
+    title: "ITC Hotels Demerger (NSE SPOS)"
+    summary: "Demerger of ITC Hotels effective ex-date January 6, 2025; apply NSE SPOS price_adj_multiplier strictly to historical prices only (never EPS/DPS/BVPS)."
+  - company_id: NESTLEIND
+    event_date: "2024-03-31"
+    category: accounting_regime_break
+    title: "Nestle India 15-Month Transitional Financial Year (FY24)"
+    summary: "Nestle India transitioned from Jan-Dec to Apr-Mar fiscal calendar, reporting a 15-month FY24 ended March 31, 2024 (period_months=15)."

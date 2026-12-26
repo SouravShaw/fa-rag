@@ -1,0 +1,53 @@
+# =====================================================================
+# Curated Audited Indian Corporate Action Adjustments (SPOS Demergers & TERP Rights)
+# NSE's `/api/corporates-corporateActions` text subject omits SPOS price discovery
+# ratios and rights cum-close prices. These audited multipliers ensure historical
+# price series and share counts stay accurate across major Nifty 50 demergers/rights.
+# =====================================================================
+
+version: "2.6.4"
+
+overrides:
+  - company_id: RELIANCE
+    ex_date: "2023-07-20"
+    action_type: demerger
+    split_bonus_factor: "1.00000000"
+    price_adj_multiplier: "0.90785932" # NSE SPOS ₹2,580.00 / cum-close ₹2,841.85 (Jio Financial Services)
+    shares_dilation_factor: "1.00000000"
+    notes: "Jio Financial Services 1:1 demerger — NSE SPOS price adjustment strictly on prices ONLY."
+
+  - company_id: ITC
+    ex_date: "2025-01-06"
+    action_type: demerger
+    split_bonus_factor: "1.00000000"
+    price_adj_multiplier: "0.94620000" # NSE SPOS ₹455.60 / cum-close ₹481.50 (ITC Hotels)
+    shares_dilation_factor: "1.00000000"
+    notes: "ITC Hotels demerger — NSE SPOS price adjustment strictly on prices ONLY."
+
+  - company_id: TMPV
+    ex_date: "2025-10-14"
+    action_type: demerger
+    split_bonus_factor: "1.00000000"
+    price_adj_multiplier: "0.60500000" # NSE SPOS TMPV discovery / cum-close TATAMOTORS (CV demerger to TMCV)
+    shares_dilation_factor: "1.00000000"
+    notes: "Tata Motors CV demerger into TMCV — price adjustment strictly on prices ONLY."
+
+  - company_id: BHARTIARTL
+    ex_date: "2021-09-27"
+    action_type: rights
+    ratio_num: "1"
+    ratio_den: "14"
+    split_bonus_factor: "0.98321678" # TERP ₹703.00 / cum-close ₹715.00
+    price_adj_multiplier: "1.00000000"
+    shares_dilation_factor: "1.07142857" # (14 + 1) / 14
+    notes: "Bharti Airtel 1:14 rights issue at ₹535/share."
+
+  - company_id: RELIANCE
+    ex_date: "2020-05-13"
+    action_type: rights
+    ratio_num: "1"
+    ratio_den: "15"
+    split_bonus_factor: "0.99130993" # TERP ₹1,447.31 / cum-close ₹1,460.00
+    price_adj_multiplier: "1.00000000"
+    shares_dilation_factor: "1.06666667" # (15 + 1) / 15
+    notes: "Reliance Industries 1:15 rights issue at ₹1,257/share."

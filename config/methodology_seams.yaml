@@ -1,0 +1,81 @@
+# =====================================================================
+# Indian Equity & Macro Methodology Seams Registry (v2.6 — 2026 Hardening)
+# Loaded into PostgreSQL `methodology_seams` by `seed_loader.py` so Phase 1-4
+# Compute Stage, Valuation, and Answer nodes deterministically flag historical
+# discontinuities whenever a query spans a seam date.
+# =====================================================================
+
+version: "2.6"
+
+seams:
+  - seam_id: ind_as_116_lease_accounting
+    domain: accounting_standard
+    effective_date: "2019-04-01"
+    end_date: null
+    title: "Ind-AS 116 Lease Accounting Adoption (FY20+)"
+    impact_summary: "Operating lease rent shifted from Opex to ROU Depreciation + Lease Finance Cost, mechanically inflating reported EBITDA and balance-sheet debt without altering cash flows."
+    guardrail_rule: "Whenever lease_liabilities / total_debt > 20%, enforce paired EV_incl_leases / Reported_EBITDA alongside EV_ex_leases / Pre_Ind_AS_116_Cash_EBITDA."
+
+  - seam_id: nifty50_pe_consolidated_switch
+    domain: index_valuation
+    effective_date: "2021-03-31"
+    end_date: null
+    title: "Nifty 50 Index P/E Standalone-to-Consolidated Switch"
+    impact_summary: "NSE Indices switched Nifty 50 P/E from standalone to consolidated earnings on March 31, 2021, causing published Nifty P/E to drop overnight from 40.43 to 33.20 on a ~1% index move."
+    guardrail_rule: "Never compare unadjusted Nifty 50 P/E across March 31, 2021 without explicitly flagging the standalone-to-consolidated methodology break (or using BSE Sensex 50 consolidated history)."
+
+  - seam_id: sebi_reg31_shp_category_seam
+    domain: shareholding
+    effective_date: "2022-09-30"
+    end_date: null
+    title: "SEBI Reg-31 Shareholding Category Revision"
+    impact_summary: "SEBI revised LODR Regulation 31 shareholding sub-categories effective September 30, 2022, creating a classification seam in historical FII/DII/Public sub-series."
+    guardrail_rule: "Disclose the September 30, 2022 SEBI Reg-31 taxonomy seam whenever plotting or comparing FII/DII sub-category ownership series spanning Q2FY23."
+
+  - seam_id: india_buyback_tax_deemed_dividend
+    domain: buyback_tax
+    effective_date: "2024-10-01"
+    end_date: "2026-03-31"
+    title: "India Buyback Taxation — Deemed Dividend Regime (Oct 2024 – Mar 2026)"
+    impact_summary: "Buyback proceeds shifted from company-level buyback distribution tax (up to Sep 30, 2024) to shareholder-level deemed-dividend taxation from Oct 1, 2024 through Mar 31, 2026."
+    guardrail_rule: "When analyzing capital return / buyback yields between Oct 2024 and Mar 2026, note shareholder-level deemed-dividend tax treatment."
+
+  - seam_id: india_buyback_tax_capital_gains
+    domain: buyback_tax
+    effective_date: "2026-04-01"
+    end_date: null
+    title: "India Buyback Taxation — Capital Gains Regime (Apr 2026+)"
+    impact_summary: "Effective April 1, 2026, Indian buyback proceeds moved from deemed-dividend taxation to capital gains taxation (with an additional tax component for promoter shareholders)."
+    guardrail_rule: "Apply post-April 1, 2026 capital gains framing (not pre-2024 company-level tax or FY25-26 deemed-dividend rules) when explaining current Indian share buybacks."
+
+  - seam_id: irdai_insurer_indas_forbearance
+    domain: accounting_standard
+    effective_date: "2026-04-01"
+    end_date: "2027-03-31"
+    title: "IRDAI Insurer Ind-AS 117 Split Adoption & 12-Month Forbearance (FY27)"
+    impact_summary: "IRDAI brought Ind-AS into effect April 1, 2026 with a 12-month forbearance window through March 31, 2027; 11 insurers adopted Ind-AS for FY27 while others (including HDFCLIFE and SBILIFE in H1FY27) continued under Schedule II."
+    guardrail_rule: "Always check filing-level `financials.accounting_standard` (`irdai_schedule_ii` vs `irdai_ind_as_117`) before comparing insurer peers or multi-year trends in FY27."
+
+  - seam_id: india_dividend_tax_slab_2020
+    domain: dividend_tax
+    effective_date: "2020-04-01"
+    end_date: null
+    title: "India Dividend Taxation — DDT Abolished, Slab-Rate Tax (Apr 2020+)"
+    impact_summary: "The Finance Act 2020 abolished Dividend Distribution Tax (DDT) effective April 1, 2020; equity dividends are no longer tax-free up to ₹10 lakh and are fully taxable at the shareholder's marginal income-tax slab rate."
+    guardrail_rule: "Whenever explaining dividend yields or citing pre-2020 lecture examples (e.g. Lecture 8 PSU dividend comparisons), explicitly clarify that post-April 2020 dividends are taxable at the investor's marginal slab rate (not tax-free)."
+
+  - seam_id: india_capital_gains_tax_2024
+    domain: capital_gains_tax
+    effective_date: "2024-07-23"
+    end_date: null
+    title: "India Equity Capital Gains Tax Revision & STT Friction (Finance Act No. 2, 2024)"
+    impact_summary: "Effective July 23, 2024, Indian listed-equity STCG increased from 15% to 20%, LTCG increased from 10% to 12.5% (exemption ₹1.25 lakh/FY), alongside 0.1% each-side delivery STT and statutory exchange/stamp charges."
+    guardrail_rule: "When evaluating after-tax equity returns, churn, or trading performance after July 23, 2024, apply 20% STCG / 12.5% LTCG and account for Indian delivery STT and impact-cost frictions."
+
+  - seam_id: india_macro_base_year_2026
+    domain: macro_statistics
+    effective_date: "2026-02-12"
+    end_date: null
+    title: "India 2026 Macro Statistical Base-Year Overhaul (CPI/GDP/IIP/WPI/ICI)"
+    impact_summary: "Between Feb and Jul 2026, MoSPI/DPIIT rebased CPI to 2024 and GDP/IIP/WPI/ICI to 2022-23 (expanding Core Industries from 8 to 9 by adding Iron Ore, shifting ICI share of IIP from 40.27% to 32.88%)."
+    guardrail_rule: "Do not splice pre-2026 old-base CPI/GDP/IIP/WPI/ICI index levels directly onto 2026 rebased series without official linking factors."
