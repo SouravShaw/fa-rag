@@ -18,13 +18,13 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --frozen --dev
+        run: uv sync --frozen --extra dev
 
       - name: Lint with Ruff
-        run: uv run ruff check src tests
+        run: uv run --extra dev ruff check src tests
 
       - name: Run zero-cost unit & chaos test suite
-        run: uv run pytest -v
+        run: uv run --extra dev pytest -v
 
       - name: Run offline golden evaluation suite
         run: uv run fa-rag eval
@@ -111,8 +111,8 @@ jobs:
                   assert len(c_rows) == 1 and c_rows[0]['metric'] == 'eps'
                   from fa_rag.domain.repository import gather_institutional_supplemental_inputs
                   op_k, gd_l, cs_e = await gather_institutional_supplemental_inputs(
-                      repo, ['HDFCLIFE', 'TCS'],
-                      basis_by_company={'HDFCLIFE': 'standalone', 'TCS': 'consolidated'},
+                      repo, ['HDFCLIFE', 'INFY', 'TCS'],
+                      basis_by_company={'HDFCLIFE': 'standalone', 'INFY': 'consolidated', 'TCS': 'consolidated'},
                       as_of=date(2026, 11, 1),
                   )
                   assert len(op_k) == 1 and len(gd_l) == 1 and len(cs_e) == 1
